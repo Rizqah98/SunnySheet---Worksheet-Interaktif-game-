@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SunnySheet Play — Worksheet Interaktif Anak</title>
+  <style>
+    /* ==================== RESET & DESIGN TOKENS ==================== */
+    :root {
+      --cream: #FFFBF0;
+      --card: #FFFFFF;
+      --sun: #FFD166;
+      --sun-dark: #F4B942;
+      --orange: #FF9F1C;
+      --orange-dark: #E08205;
+      --green: #06D6A0;
+      --green-dark: #05B386;
+      --sky: #4ECDC4;
+      --sky-dark: #38A8A0;
+      --purple: #A855F7;
+      --purple-dark: #7E22CE;
+      --pink: #EC4899;
+      --pink-dark: #BE185D;
+      --slate: #2B2D42;
+      --slate-soft: #5C6278;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(#FDE68A 1.8px, transparent 1.8px),
+        radial-gradient(#99F6E4 1.8px, var(--cream) 1.8px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--slate);
+      overflow-x: hidden;
+    }
+
+    body.draw-mode-active {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.draw-mode-active .app-wrapper {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .btn-sunny {
+      appearance: none;
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.16s ease;
+    }
+    .btn-sunny:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    /* ==================== HEADER NAVIGASI 4 TAB ==================== */
+    .app-header {
+      width: 100%;
+      padding: 8px 10px 4px 10px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .header-card {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--sun);
+      border-radius: var(--radius-lg);
+      padding: 8px 10px;
+      box-shadow: 0 4px 12px rgba(43, 45, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-spacer {
+      width: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--sun), var(--orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(255, 159, 28, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--slate);
+      white-space: nowrap;
+    }
+    .brand-title span {
+      color: var(--orange);
+    }
+
+    .sound-btn {
+      width: 38px;
+      height: 32px;
+      border-radius: 11px;
+      background: #FFF3CD;
+      border: 2px solid var(--sun);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* 2x2 grid di layar sempit / portrait agar tidak pernah terpotong */
+    .mode-nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #F4EFE4;
+      color: var(--slate);
+      border-bottom: 3px solid #DFD5C2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-tab.active-shadow { background: var(--green); color: #fff; border-bottom-color: var(--green-dark); }
+    .mode-tab.active-draw { background: var(--orange); color: #fff; border-bottom-color: var(--orange-dark); }
+    .mode-tab.active-alpha { background: var(--purple); color: #fff; border-bottom-color: var(--purple-dark); }
+    .mode-tab.active-math { background: var(--sky); color: #fff; border-bottom-color: var(--sky-dark); }
+
+    @media (min-width: 780px) {
+      .header-card {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 9px 16px;
+        gap: 14px;
+      }
+      .brand-row { width: auto; }
+      .brand-spacer { display: none; }
+      .mode-nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+        width: auto;
+        flex: 1;
+        max-width: 680px;
+      }
+      .mode-tab { font-size: 13px; padding: 9px 10px; }
+    }
+
+    /* ==================== MODE 1: TEBAK BAYANGAN ==================== */
+    .mode-shadow {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 4px 10px 144px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shadow-board {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--sky);
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 6px 20px rgba(43, 45, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .theme-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #F0FDFA;
+      padding: 5px;
+      border-radius: 14px;
+      border: 2px solid #99F6E4;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .theme-tabs::-webkit-scrollbar { display: none; }
+
+    .theme-btn {
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--slate);
+      white-space: nowrap;
+    }
+    .theme-btn.active { color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+
+    .score-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: #FFF3CD;
+      border: 2px solid var(--sun);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .reset-btn {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--orange);
+      border-bottom: 3px solid var(--orange-dark);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .hint-box {
+      margin: 0;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate-soft);
+      background: var(--cream);
+      border: 2px dashed var(--sun);
+      border-radius: 12px;
+      padding: 5px 8px;
+    }
+
+    .section-heading {
+      margin: 2px 0 4px 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--slate);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .shadow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    @media (min-width: 480px) { .shadow-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
+    @media (min-width: 680px) { .shadow-grid { grid-template-columns: repeat(5, 1fr); gap: 10px; } }
+
+    .drop-slot {
+      background: #F8F7F2;
+      border: 2.5px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 6px 3px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .drop-slot.drag-over { transform: scale(1.05); border-color: var(--orange); background: #FFF3CD; }
+    .drop-slot.matched { border-style: solid; border-color: var(--green); background: #E6FCF5; }
+
+    .slot-emoji { font-size: 34px; line-height: 1.05; transition: filter 0.3s ease; }
+    .shadow-silhouette { filter: brightness(0) opacity(0.86); }
+    .slot-label { font-size: 10.5px; font-weight: 800; color: var(--slate); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    .cards-tray {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 251, 240, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 3px solid var(--sun);
+      box-shadow: 0 -6px 20px rgba(43, 45, 66, 0.12);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+    }
+
+    .cards-tray-inner { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .cards-tray-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: var(--slate); }
+    .cards-scroll-hint { font-size: 11px; font-weight: 700; color: var(--orange-dark); }
+
+    .cards-strip {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 6px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--sun-dark) transparent;
+    }
+    .cards-strip::-webkit-scrollbar { height: 5px; }
+    .cards-strip::-webkit-scrollbar-thumb { background: var(--sun-dark); border-radius: 999px; }
+    .cards-strip.few-items { justify-content: center; }
+
+    .item-card {
+      flex: 0 0 auto;
+      width: 82px;
+      min-height: 82px;
+      scroll-snap-align: center;
+      border: 3px solid #fff;
+      border-radius: 16px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 3px 10px rgba(43, 45, 66, 0.1);
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .item-card.selected { transform: translateY(-4px) scale(1.06); border-color: var(--orange); box-shadow: 0 8px 18px rgba(255, 159, 28, 0.4), 0 0 0 3px var(--sun); z-index: 15; }
+    .item-emoji { font-size: 36px; line-height: 1.05; pointer-events: none; }
+    .item-label { font-size: 10.5px; font-weight: 800; color: var(--slate); text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    .floating-drag { position: fixed; pointer-events: none; z-index: 999; transform: translate(-50%, -50%) scale(1.12); opacity: 0.94; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.24)); }
+
+    /* Overlay Perayaan */
+    .celebration-overlay { position: fixed; inset: 0; z-index: 150; background: rgba(43, 45, 66, 0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .celebration-banner { width: 100%; max-width: 420px; background: linear-gradient(135deg, #FFD166, #FFE69C, #80ED99); border: 4px solid var(--green); border-radius: 24px; padding: 22px 18px; text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .celebration-banner h3 { margin: 6px 0; font-size: 21px; color: var(--slate); }
+    .celebration-banner p { margin: 0 0 14px 0; font-size: 13.5px; font-weight: 700; color: rgba(43, 45, 66, 0.85); }
+    .celebration-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .celeb-btn { padding: 10px 18px; border-radius: 16px; font-size: 14px; font-weight: 800; color: #fff; }
+
+    /* ==================== MODE 2: MEWARNAI & TRACING ==================== */
+    .mode-draw {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 4px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .draw-menu-card {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--sun);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 3px 8px rgba(43, 45, 66, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .category-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #FFF3CD;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .cat-btn { width: 100%; padding: 7px 10px; border-radius: 9px; font-size: 12.5px; font-weight: 800; background: transparent; color: var(--slate); text-align: center; white-space: nowrap; }
+    .cat-btn.active-trace { background: var(--orange); color: #fff; }
+    .cat-btn.active-color { background: var(--green); color: #fff; }
+
+    .sheet-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 4px 4px 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .sheet-bar::-webkit-scrollbar { display: none; }
+
+    .sheet-pill { flex-shrink: 0; padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; background: #fff; color: var(--slate); border: 2px solid #E2E8F0; border-bottom-width: 3px; white-space: nowrap; }
+    .sheet-pill.active { background: var(--sky); border-color: var(--sky-dark); color: #fff; }
+
+    .studio-workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      min-height: 210px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 3px solid rgba(43, 45, 66, 0.16);
+      border-radius: 20px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      touch-action: none;
+      order: 1;
+    }
+
+    #drawingCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 10; }
+    #guideLayer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 6px; }
+    #guideLayer svg { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
+
+    .tools-panel {
+      flex-shrink: 0;
+      order: 2;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--sun);
+      border-radius: 18px;
+      padding: 6px 8px;
+      box-shadow: 0 4px 10px rgba(43, 45, 66, 0.08);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tools-panel::-webkit-scrollbar { display: none; }
+    .tools-group { display: flex; flex-direction: row; align-items: center; gap: 6px; }
+    .tools-divider { width: 2px; height: 34px; background: rgba(255, 209, 102, 0.7); border-radius: 2px; flex-shrink: 0; }
+    .panel-label { display: none; font-size: 10px; font-weight: 800; color: var(--slate); text-align: center; line-height: 1.15; }
+
+    .tool-btn { width: 46px; height: 46px; border-radius: 13px; background: var(--cream); border: 2px solid #D6C7B2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9px; font-weight: 800; color: var(--slate); flex-shrink: 0; }
+    .tool-btn.active, .tool-btn.eraser-active { background: var(--sun); border-color: var(--slate); transform: scale(1.05); }
+    .tool-btn.clear-btn { background: #FFE3E3; border-color: #F0A3A3; color: #8B2635; }
+    .tool-btn.save-btn { background: var(--green); border-color: var(--green-dark); color: #fff; }
+
+    .dot { border-radius: 50%; background: var(--slate); display: block; }
+    .dot-sm { width: 8px; height: 8px; }
+    .dot-md { width: 14px; height: 14px; }
+    .dot-lg { width: 20px; height: 20px; }
+
+    .colors-panel { flex-shrink: 0; order: 3; background: rgba(255, 255, 255, 0.96); border: 3px solid var(--sun); border-radius: 18px; padding: 8px 10px; box-shadow: 0 4px 10px rgba(43, 45, 66, 0.08); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .colors-grid { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; justify-items: center; }
+    .swatch-btn { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); padding: 0; }
+    .swatch-btn.active { transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--slate); }
+
+    @media (orientation: landscape) and (min-width: 600px) {
+      .studio-workspace { flex-direction: row; align-items: stretch; }
+      .tools-panel { order: 1; width: 68px; flex-direction: column; justify-content: space-between; padding: 8px 6px; overflow-y: auto; overflow-x: hidden; }
+      .tools-group { flex-direction: column; }
+      .tools-divider { width: 40px; height: 2px; }
+      .panel-label { display: block; }
+      .canvas-stage { order: 2; flex: 1; min-height: 0; }
+      .colors-panel { order: 3; width: 68px; flex-direction: column; padding: 8px 6px; overflow-y: auto; }
+      .colors-grid { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+      .swatch-btn { width: 36px; height: 36px; }
+    }
+
+    /* ==================== MODE 3: ALFABET (A-Z) ==================== */
+    .mode-alpha, .mode-math {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 6px 10px 24px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--purple);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 6px 20px rgba(43, 45, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-math .panel-card { border-color: var(--sky); }
+
+    .alpha-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .alpha-strip::-webkit-scrollbar { display: none; }
+
+    .alpha-chip {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      background: #F3E8FF;
+      color: var(--purple-dark);
+      border: 2px solid #D8B4FE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .alpha-chip.active {
+      background: var(--purple);
+      color: #fff;
+      border-color: var(--purple-dark);
+      transform: scale(1.08);
+    }
+
+    .alpha-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #FAF5FF, #FFFBF0);
+      border: 3px dashed #D8B4FE;
+      border-radius: 20px;
+      padding: 12px;
+    }
+
+    .nav-circle-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--purple);
+      color: #fff;
+      border-bottom: 4px solid var(--purple-dark);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .alpha-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .alpha-big-letter {
+      font-size: 72px;
+      font-weight: 900;
+      color: var(--purple);
+      line-height: 1;
+      text-shadow: 0 4px 0 #E9D5FF;
+    }
+
+    .alpha-word-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .alpha-emoji { font-size: 56px; line-height: 1.05; }
+    .alpha-word { font-size: 22px; font-weight: 800; color: var(--slate); }
+
+    .alpha-trace-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alpha-trace-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-colors {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    }
+    .mini-swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--slate); transform: scale(1.1); }
+
+    .alpha-canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: #fff;
+      border: 3px solid #D8B4FE;
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #alphaCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #alphaGuide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 165px;
+      font-weight: 900;
+      color: rgba(168, 85, 247, 0.18);
+      -webkit-text-stroke: 3px rgba(168, 85, 247, 0.45);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* ==================== MODE 4: ANGKA & HITUNG ==================== */
+    .math-subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #E0F2FE;
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .math-subtab {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: transparent;
+      color: var(--slate);
+      text-align: center;
+    }
+    .math-subtab.active {
+      background: var(--sky);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(56, 168, 160, 0.3);
+    }
+
+    .num-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .num-chip {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      background: #F0FDFA;
+      color: var(--slate);
+      border: 2px solid #99F6E4;
+    }
+    .num-chip.active {
+      background: var(--sky);
+      color: #fff;
+      border-color: var(--sky-dark);
+      transform: scale(1.08);
+    }
+
+    .math-stage {
+      background: #F0FDFA;
+      border: 3px dashed #5EEAD4;
+      border-radius: 20px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 190px;
+      justify-content: center;
+    }
+
+    .num-big {
+      font-size: 74px;
+      font-weight: 900;
+      color: var(--sky-dark);
+      line-height: 1;
+    }
+
+    .emoji-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-size: 42px;
+      line-height: 1.1;
+    }
+
+    .addition-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .add-box {
+      background: #fff;
+      border: 3px solid #99F6E4;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 100px;
+    }
+
+    .add-emojis { font-size: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 140px; }
+    .add-num { font-size: 20px; font-weight: 900; color: var(--slate); }
+    .add-op { font-size: 36px; font-weight: 900; color: var(--orange); }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .ans-btn {
+      padding: 14px 8px;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 900;
+      background: #fff;
+      color: var(--slate);
+      border: 3px solid var(--sun);
+      border-bottom-width: 5px;
+    }
+    .ans-btn.correct { background: var(--green); color: #fff; border-color: var(--green-dark); }
+    .ans-btn.wrong { background: #FFE3E3; color: #8B2635; border-color: #F0A3A3; }
+
+    .math-feedback {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      min-height: 24px;
+    }
+
+    /* Animasi Umum */
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-3deg); }
+      40% { transform: translateX(6px) rotate(3deg); }
+      60% { transform: translateX(-4px) rotate(-2deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+    .animate-shake { animation: shakeCard 0.38s ease-in-out; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0.6; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes floatStar {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(120deg); opacity: 0; }
+    }
+    .confetti-star { position: fixed; pointer-events: none; font-size: 22px; z-index: 160; animation: floatStar 0.75s ease-out forwards; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--slate);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- ==================== HEADER UTAMA (4 TAB RAPI) ==================== -->
+    <header class="app-header">
+      <div class="header-card">
+        <div class="brand-row">
+          <div class="brand-spacer" aria-hidden="true"></div>
+          <div class="brand-group">
+            <div class="brand-icon" aria-hidden="true">☀️</div>
+            <h1 class="brand-title">SunnySheet <span>Play</span></h1>
+          </div>
+          <button id="soundToggleBtn" class="sound-btn btn-sunny" onclick="toggleSound()" aria-label="Suara">
+            <span id="soundIcon">🔊</span>
+          </button>
+        </div>
+
+        <nav class="mode-nav" aria-label="Pilih Mode">
+          <button id="tabShadow" class="mode-tab btn-sunny active-shadow" onclick="switchMode('shadow')">🧩 Tebak Bayangan</button>
+          <button id="tabDraw" class="mode-tab btn-sunny" onclick="switchMode('draw')">🎨 Mewarnai &amp; Tracing</button>
+          <button id="tabAlpha" class="mode-tab btn-sunny" onclick="switchMode('alpha')">🔤 Alfabet (A–Z)</button>
+          <button id="tabMath" class="mode-tab btn-sunny" onclick="switchMode('math')">🔢 Angka &amp; Hitung</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ==================== MODE 1: TEBAK BAYANGAN ==================== -->
+    <main id="modeShadow" class="mode-shadow">
+      <div class="shadow-board">
+        <div class="theme-tabs" role="tablist">
+          <button id="themeFarmBtn" class="theme-btn btn-sunny active" style="background: var(--green);" onclick="setShadowTheme('farm')">🐄 Peternakan (10)</button>
+          <button id="themeWildBtn" class="theme-btn btn-sunny" onclick="setShadowTheme('wild')">🦁 Satwa Liar (10)</button>
+          <button id="themeOceanBtn" class="theme-btn btn-sunny" onclick="setShadowTheme('ocean')">🐳 Dunia Laut (10)</button>
+          <button id="themeLandBtn" class="theme-btn btn-sunny" onclick="setShadowTheme('land')">🚗 Transportasi Darat (10)</button>
+        </div>
+
+        <div class="score-bar">
+          <div class="score-pill">⭐ Skor: <span id="shadowScore">0</span> / 10</div>
+          <button class="reset-btn btn-sunny" onclick="resetShadowGame()">🔄 Acak Lagi</button>
+        </div>
+
+        <p class="hint-box">Seret gambar dari bawah ke bayangan, atau <strong style="color:var(--orange)">ketuk gambar</strong> lalu <strong style="color:var(--green-dark)">ketuk bayangannya!</strong></p>
+
+        <div>
+          <h2 class="section-heading">🔍 Cocokkan ke Bayangan Ini:</h2>
+          <div id="shadowSlots" class="shadow-grid"></div>
+        </div>
+      </div>
+
+      <div id="cardsTray" class="cards-tray">
+        <div class="cards-tray-inner">
+          <div class="cards-tray-header">
+            <span>✨ Pilih Gambar (<span id="remainingCount">10</span> tersisa):</span>
+            <span class="cards-scroll-hint">⬅️ Geser ➡️</span>
+          </div>
+          <div id="animalCards" class="cards-strip"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Overlay Perayaan -->
+    <div id="celebrationOverlay" class="celebration-overlay hidden">
+      <div class="celebration-banner">
+        <div style="font-size: 40px;">🎉🌟🎉</div>
+        <h3>Hebat Sekali! Semua 10 Gambar Cocok!</h3>
+        <p>Kamu pintar sekali! Mau main lagi atau coba tema lainnya?</p>
+        <div class="celebration-actions">
+          <button class="celeb-btn btn-sunny" style="background:var(--orange); border-bottom:4px solid var(--orange-dark);" onclick="resetShadowGame()">🔁 Main Lagi</button>
+          <button id="nextThemeBtn" class="celeb-btn btn-sunny" style="background:var(--green); border-bottom:4px solid var(--green-dark);" onclick="switchToNextTheme()">🦁 Tema Berikutnya</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODE 2: MEWARNAI & TRACING ==================== -->
+    <section id="modeDraw" class="mode-draw hidden">
+      <div class="draw-menu-card">
+        <div class="category-toggle" role="tablist">
+          <button id="catTraceBtn" class="cat-btn btn-sunny active-trace" onclick="setDrawCategory('trace')">✏️ Ikuti Jejak (6)</button>
+          <button id="catColorBtn" class="cat-btn btn-sunny" onclick="setDrawCategory('color')">🎨 Mewarnai (10)</button>
+        </div>
+        <div id="sheetBar" class="sheet-bar"></div>
+      </div>
+
+      <div class="studio-workspace">
+        <aside class="tools-panel">
+          <div class="tools-group">
+            <span class="panel-label">Ukuran<br>Pen</span>
+            <button class="tool-btn btn-sunny" data-size="6" onclick="setBrushSize(6, this)"><span class="dot dot-sm"></span><span>Tipis</span></button>
+            <button class="tool-btn btn-sunny active" data-size="14" onclick="setBrushSize(14, this)"><span class="dot dot-md"></span><span>Sedang</span></button>
+            <button class="tool-btn btn-sunny" data-size="26" onclick="setBrushSize(26, this)"><span class="dot dot-lg"></span><span>Tebal</span></button>
+          </div>
+          <div class="tools-divider"></div>
+          <div class="tools-group">
+            <button id="eraserBtn" class="tool-btn btn-sunny" onclick="selectEraser()"><span style="font-size:18px;">🧽</span><span>Hapus</span></button>
+            <button class="tool-btn clear-btn btn-sunny" onclick="clearCanvas(true)"><span style="font-size:18px;">🗑️</span><span>Ulangi</span></button>
+            <button class="tool-btn save-btn btn-sunny" onclick="downloadArtwork()"><span style="font-size:18px;">💾</span><span>Simpan</span></button>
+          </div>
+        </aside>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="drawingCanvas"></canvas>
+          <div id="guideLayer"></div>
+        </div>
+
+        <aside class="colors-panel">
+          <span class="panel-label">Warna</span>
+          <div id="colorPalette" class="colors-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 3: ALFABET (A-Z) ==================== -->
+    <section id="modeAlpha" class="mode-alpha hidden">
+      <div class="panel-card">
+        <div id="alphaStrip" class="alpha-strip" aria-label="Pilih Huruf A sampai Z"></div>
+
+        <div class="alpha-hero">
+          <button class="nav-circle-btn btn-sunny" onclick="stepAlpha(-1)" aria-label="Sebelumnya">◀</button>
+          <div class="alpha-center">
+            <div id="alphaBigLetter" class="alpha-big-letter">A</div>
+            <div class="alpha-word-box">
+              <div id="alphaEmoji" class="alpha-emoji">🍎</div>
+              <div id="alphaWord" class="alpha-word">Apel</div>
+            </div>
+          </div>
+          <button class="nav-circle-btn btn-sunny" onclick="stepAlpha(1)" aria-label="Berikutnya">▶</button>
+        </div>
+
+        <div class="alpha-trace-wrap">
+          <div class="alpha-trace-bar">
+            <span style="font-size:13px; font-weight:800; color:var(--slate);">✍️ Latihan Menebalkan Huruf <span id="alphaTraceLabel">A</span>:</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div id="alphaMiniColors" class="mini-colors"></div>
+              <button class="reset-btn btn-sunny" style="background:var(--pink); border-bottom-color:var(--pink-dark);" onclick="clearAlphaCanvas()">🗑️ Hapus</button>
+            </div>
+          </div>
+          <div id="alphaCanvasStage" class="alpha-canvas-stage">
+            <canvas id="alphaCanvas"></canvas>
+            <div id="alphaGuide">A</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 4: ANGKA & HITUNG ==================== -->
+    <section id="modeMath" class="mode-math hidden">
+      <div class="panel-card">
+        <div class="math-subtabs" role="tablist">
+          <button id="mathTabLearn" class="math-subtab btn-sunny active" onclick="setMathSubMode('learn')">1️⃣ Kenal Angka</button>
+          <button id="mathTabCount" class="math-subtab btn-sunny" onclick="setMathSubMode('count')">🧮 Hitung Gambar</button>
+          <button id="mathTabAdd" class="math-subtab btn-sunny" onclick="setMathSubMode('add')">➕ Penjumlahan</button>
+        </div>
+
+        <!-- Sub-mode 1: Kenal Angka (1-10) -->
+        <div id="mathLearnView">
+          <div id="numStrip" class="num-strip" style="margin-bottom:10px;"></div>
+          <div class="math-stage">
+            <div id="learnBigNum" class="num-big">1</div>
+            <div id="learnEmojis" class="emoji-group">🍎</div>
+            <div id="learnWord" style="font-size:20px; font-weight:800; color:var(--slate);">Satu</div>
+          </div>
+        </div>
+
+        <!-- Sub-mode 2: Hitung Gambar -->
+        <div id="mathCountView" class="hidden">
+          <div class="score-bar" style="margin-bottom:8px;">
+            <div class="score-pill">⭐ Skor Hitung: <span id="countScore">0</span></div>
+            <button class="reset-btn btn-sunny" onclick="nextCountQuestion()">🔄 Soal Baru</button>
+          </div>
+          <div class="math-stage" style="margin-bottom:10px;">
+            <div style="font-size:14px; font-weight:800; color:var(--slate-soft);">Ada berapa gambar di bawah ini?</div>
+            <div id="countEmojis" class="emoji-group"></div>
+          </div>
+          <div id="countAnswers" class="answer-grid"></div>
+          <div id="countFeedback" class="math-feedback"></div>
+        </div>
+
+        <!-- Sub-mode 3: Penjumlahan Sederhana -->
+        <div id="mathAddView" class="hidden">
+          <div class="score-bar" style="margin-bottom:8px;">
+            <div class="score-pill">⭐ Skor Tambah: <span id="addScore">0</span></div>
+            <button class="reset-btn btn-sunny" onclick="nextAddQuestion()">➡️ Soal Berikutnya</button>
+          </div>
+          <div class="math-stage" style="margin-bottom:10px;">
+            <div style="font-size:14px; font-weight:800; color:var(--slate-soft);">Hitung jumlah semuanya ya!</div>
+            <div id="addProblem" class="addition-row"></div>
+          </div>
+          <div id="addAnswers" class="answer-grid"></div>
+          <div id="addFeedback" class="math-feedback"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast">Berhasil!</div>
+
+  <script>
+    /* ==================== SISTEM SUARA ==================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) { return null; }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        if (type === 'correct') {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.001, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.15, now + i * 0.08 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.24);
+          });
+        } else if (type === 'wrong') {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.21);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(f, now + i * 0.1);
+            g.gain.setValueAtTime(0.16, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.32);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.34);
+          });
+        } else {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(480, now);
+          g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTone('tap');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function spawnStars(x, y) {
+      const icons = ['⭐', '✨', '🌟', '💛'];
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement('div');
+        s.className = 'confetti-star';
+        s.textContent = icons[i % icons.length];
+        s.style.left = x + 'px'; s.style.top = y + 'px';
+        const angle = (Math.PI * 2 * i) / 8;
+        const dist = 46 + Math.random() * 34;
+        s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 800);
+      }
+    }
+
+    /* ==================== NAVIGASI 4 MODE UTAMA ==================== */
+    function switchMode(mode) {
+      playTone('tap');
+      const modes = ['shadow', 'draw', 'alpha', 'math'];
+      const mapEl = { shadow: 'modeShadow', draw: 'modeDraw', alpha: 'modeAlpha', math: 'modeMath' };
+      const mapTab = { shadow: 'tabShadow', draw: 'tabDraw', alpha: 'tabAlpha', math: 'tabMath' };
+      const activeCls = { shadow: 'active-shadow', draw: 'active-draw', alpha: 'active-alpha', math: 'active-math' };
+
+      modes.forEach(m => {
+        document.getElementById(mapEl[m]).classList.toggle('hidden', m !== mode);
+        const tab = document.getElementById(mapTab[m]);
+        tab.classList.remove('active-shadow', 'active-draw', 'active-alpha', 'active-math');
+        if (m === mode) tab.classList.add(activeCls[m]);
+      });
+
+      document.getElementById('cardsTray').classList.toggle('hidden', mode !== 'shadow');
+      document.body.classList.toggle('draw-mode-active', mode === 'draw');
+
+      if (mode === 'draw') requestAnimationFrame(() => setTimeout(resizeCanvas, 40));
+      if (mode === 'alpha') requestAnimationFrame(() => setTimeout(resizeAlphaCanvas, 40));
+    }
+
+    /* ==================== MODE 1: TEBAK BAYANGAN ==================== */
+    const SHADOW_THEMES = {
+      farm: {
+        label: 'Peternakan', color: '#06D6A0', icon: '🐄',
+        items: [
+          { id: 'cow', name: 'Sapi', emoji: '🐄', bg: '#FFF3CD' },
+          { id: 'chicken', name: 'Ayam', emoji: '🐓', bg: '#FFE5D9' },
+          { id: 'sheep', name: 'Domba', emoji: '🐑', bg: '#E6FCF5' },
+          { id: 'duck', name: 'Bebek', emoji: '🦆', bg: '#E0F2FE' },
+          { id: 'horse', name: 'Kuda', emoji: '🐎', bg: '#FEF3C7' },
+          { id: 'goat', name: 'Kambing', emoji: '🐐', bg: '#F3E8FF' },
+          { id: 'pig', name: 'Babi', emoji: '🐖', bg: '#FCE7F3' },
+          { id: 'rabbit', name: 'Kelinci', emoji: '🐇', bg: '#E0F2FE' },
+          { id: 'cat', name: 'Kucing', emoji: '🐈', bg: '#FFF3CD' },
+          { id: 'dog', name: 'Anjing', emoji: '🐕', bg: '#FFE5D9' }
+        ]
+      },
+      wild: {
+        label: 'Satwa Liar', color: '#FF9F1C', icon: '🦁',
+        items: [
+          { id: 'lion', name: 'Singa', emoji: '🦁', bg: '#FFF3CD' },
+          { id: 'elephant', name: 'Gajah', emoji: '🐘', bg: '#E0F2FE' },
+          { id: 'giraffe', name: 'Jerapah', emoji: '🦒', bg: '#FEF3C7' },
+          { id: 'monkey', name: 'Monyet', emoji: '🐒', bg: '#FFE5D9' },
+          { id: 'zebra', name: 'Zebra', emoji: '🦓', bg: '#F1F5F9' },
+          { id: 'tiger', name: 'Harimau', emoji: '🐅', bg: '#FFEDD5' },
+          { id: 'rhino', name: 'Badak', emoji: '🦏', bg: '#E2E8F0' },
+          { id: 'hippo', name: 'Kuda Nil', emoji: '🦛', bg: '#F3E8FF' },
+          { id: 'bear', name: 'Beruang', emoji: '🐻', bg: '#FEF3C7' },
+          { id: 'kangaroo', name: 'Kanguru', emoji: '🦘', bg: '#FFE5D9' }
+        ]
+      },
+      ocean: {
+        label: 'Dunia Laut', color: '#4ECDC4', icon: '🐳',
+        items: [
+          { id: 'whale', name: 'Paus', emoji: '🐳', bg: '#E0F2FE' },
+          { id: 'crab', name: 'Kepiting', emoji: '🦀', bg: '#FFE5D9' },
+          { id: 'turtle', name: 'Penyu', emoji: '🐢', bg: '#E6FCF5' },
+          { id: 'octopus', name: 'Gurita', emoji: '🐙', bg: '#FCE7F3' },
+          { id: 'dolphin', name: 'Lumba-lumba', emoji: '🐬', bg: '#CFFAFE' },
+          { id: 'shark', name: 'Hiu', emoji: '🦈', bg: '#E2E8F0' },
+          { id: 'starfish', name: 'Bintang Laut', emoji: '⭐', bg: '#FFF3CD' },
+          { id: 'jellyfish', name: 'Ubur-ubur', emoji: '🪼', bg: '#F3E8FF' },
+          { id: 'seahorse', name: 'Kuda Laut', emoji: '🦞', bg: '#FFEDD5' },
+          { id: 'clownfish', name: 'Ikan Badut', emoji: '🐠', bg: '#FEF3C7' }
+        ]
+      },
+      land: {
+        label: 'Transportasi Darat', color: '#2B2D42', icon: '🚗',
+        items: [
+          { id: 'car', name: 'Mobil', emoji: '🚗', bg: '#FFE5D9' },
+          { id: 'bus', name: 'Bus', emoji: '🚌', bg: '#FFF3CD' },
+          { id: 'truck', name: 'Truk', emoji: '🚚', bg: '#E0F2FE' },
+          { id: 'train', name: 'Kereta Api', emoji: '🚂', bg: '#F1F5F9' },
+          { id: 'motor', name: 'Motor', emoji: '🏍️', bg: '#FFEDD5' },
+          { id: 'bicycle', name: 'Sepeda', emoji: '🚲', bg: '#E6FCF5' },
+          { id: 'ambulance', name: 'Ambulans', emoji: '🚑', bg: '#FCE7F3' },
+          { id: 'fire', name: 'Pemadam', emoji: '🚒', bg: '#FEE2E2' },
+          { id: 'tractor', name: 'Traktor', emoji: '🚜', bg: '#DCFCE7' },
+          { id: 'taxi', name: 'Taksi', emoji: '🚕', bg: '#FEF9C3' }
+        ]
+      }
+    };
+
+    const THEME_ORDER = ['farm', 'wild', 'ocean', 'land'];
+    let currentTheme = 'farm', shadowScore = 0, matchedIds = new Set(), selectedItemId = null;
+    let draggingCard = null, floatingClone = null, dragItemId = null, dragStartX = 0, dragStartY = 0, isDraggingMoved = false;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setShadowTheme(theme) {
+      playTone('tap');
+      currentTheme = theme;
+      const map = { farm: 'themeFarmBtn', wild: 'themeWildBtn', ocean: 'themeOceanBtn', land: 'themeLandBtn' };
+      THEME_ORDER.forEach(k => {
+        const el = document.getElementById(map[k]);
+        el.classList.toggle('active', k === theme);
+        el.style.background = k === theme ? SHADOW_THEMES[k].color : 'transparent';
+        el.style.color = k === theme ? '#fff' : 'var(--slate)';
+      });
+      resetShadowGame();
+    }
+
+    function switchToNextTheme() {
+      const next = THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length];
+      setShadowTheme(next);
+    }
+
+    function resetShadowGame() {
+      shadowScore = 0; matchedIds.clear(); selectedItemId = null;
+      document.getElementById('shadowScore').textContent = '0';
+      document.getElementById('celebrationOverlay').classList.add('hidden');
+      renderShadowGame();
+    }
+
+    function updateTrayAlignment() {
+      const c = document.getElementById('animalCards');
+      const rem = 10 - shadowScore;
+      document.getElementById('remainingCount').textContent = rem;
+      c.classList.toggle('few-items', rem <= 3);
+    }
+
+    function renderShadowGame() {
+      const items = SHADOW_THEMES[currentTheme].items;
+      const slotContainer = document.getElementById('shadowSlots');
+      const cardContainer = document.getElementById('animalCards');
+      slotContainer.innerHTML = '';
+      items.forEach(item => {
+        const slot = document.createElement('div');
+        slot.className = 'drop-slot'; slot.dataset.id = item.id;
+        slot.innerHTML = '<div class="slot-emoji shadow-silhouette">' + item.emoji + '</div><span class="slot-label">' + item.name + '</span>';
+        slot.addEventListener('click', () => { if (selectedItemId && !matchedIds.has(item.id)) attemptMatch(selectedItemId, item.id, slot); });
+        slotContainer.appendChild(slot);
+      });
+      cardContainer.innerHTML = ''; cardContainer.scrollLeft = 0;
+      shuffle(items).forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'item-card'; card.style.backgroundColor = item.bg;
+        card.dataset.id = item.id; card.id = 'card-' + item.id;
+        card.innerHTML = '<div class="item-emoji">' + item.emoji + '</div><span class="item-label">' + item.name + '</span>';
+        card.addEventListener('pointerdown', e => onCardPointerDown(e, card, item));
+        cardContainer.appendChild(card);
+      });
+      updateTrayAlignment();
+    }
+
+    function onCardPointerDown(e, card, item) {
+      if (matchedIds.has(item.id)) return;
+      draggingCard = card; dragItemId = item.id; dragStartX = e.clientX; dragStartY = e.clientY; isDraggingMoved = false;
+      window.addEventListener('pointermove', onCardPointerMove);
+      window.addEventListener('pointerup', onCardPointerUp);
+    }
+
+    function onCardPointerMove(e) {
+      if (!draggingCard) return;
+      const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+      if (Math.hypot(dx, dy) > 10 && !floatingClone && (Math.abs(dy) >= Math.abs(dx) * 0.7 || dy < -8)) {
+        isDraggingMoved = true;
+        floatingClone = draggingCard.cloneNode(true);
+        floatingClone.classList.add('floating-drag');
+        floatingClone.style.width = draggingCard.offsetWidth + 'px';
+        document.body.appendChild(floatingClone);
+        draggingCard.style.opacity = '0.35';
+      }
+      if (floatingClone) {
+        floatingClone.style.left = e.clientX + 'px'; floatingClone.style.top = e.clientY + 'px';
+        document.querySelectorAll('.drop-slot').forEach(slot => {
+          const r = slot.getBoundingClientRect();
+          slot.classList.toggle('drag-over', e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && !matchedIds.has(slot.dataset.id));
+        });
+      }
+    }
+
+    function onCardPointerUp(e) {
+      window.removeEventListener('pointermove', onCardPointerMove);
+      window.removeEventListener('pointerup', onCardPointerUp);
+      if (!draggingCard) return;
+      const card = draggingCard, id = dragItemId;
+      if (isDraggingMoved && floatingClone) {
+        floatingClone.remove(); floatingClone = null; card.style.opacity = '1';
+        let target = null;
+        document.querySelectorAll('.drop-slot').forEach(slot => {
+          slot.classList.remove('drag-over');
+          const r = slot.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) target = slot;
+        });
+        if (target && !matchedIds.has(target.dataset.id)) attemptMatch(id, target.dataset.id, target);
+      } else {
+        playTone('tap');
+        if (selectedItemId === id) { selectedItemId = null; card.classList.remove('selected'); }
+        else { document.querySelectorAll('.item-card').forEach(c => c.classList.remove('selected')); selectedItemId = id; card.classList.add('selected'); }
+      }
+      draggingCard = null; dragItemId = null; isDraggingMoved = false;
+    }
+
+    function attemptMatch(itemId, slotId, slotEl) {
+      const cardEl = document.getElementById('card-' + itemId);
+      if (!cardEl) return;
+      if (itemId === slotId) {
+        playTone('correct'); matchedIds.add(itemId); shadowScore++;
+        document.getElementById('shadowScore').textContent = shadowScore;
+        const em = slotEl.querySelector('.slot-emoji');
+        em.classList.remove('shadow-silhouette'); em.classList.add('animate-pop');
+        slotEl.classList.add('matched');
+        cardEl.remove(); selectedItemId = null; updateTrayAlignment();
+        const r = slotEl.getBoundingClientRect();
+        spawnStars(r.left + r.width / 2, r.top + r.height / 2);
+        if (shadowScore === 10) {
+          setTimeout(() => {
+            playTone('win');
+            const nk = THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length];
+            document.getElementById('nextThemeBtn').textContent = SHADOW_THEMES[nk].icon + ' Coba ' + SHADOW_THEMES[nk].label;
+            document.getElementById('celebrationOverlay').classList.remove('hidden');
+          }, 260);
+        }
+      } else {
+        playTone('wrong');
+        cardEl.classList.remove('selected', 'animate-shake'); void cardEl.offsetWidth; cardEl.classList.add('animate-shake');
+        selectedItemId = null;
+        slotEl.classList.remove('animate-shake'); void slotEl.offsetWidth; slotEl.classList.add('animate-shake');
+      }
+    }
+
+    /* ==================== MODE 2: MEWARNAI & TRACING ==================== */
+    const PALETTE = [
+      { name: 'Merah', hex: '#EF4444' }, { name: 'Oranye', hex: '#FF9F1C' },
+      { name: 'Kuning', hex: '#FFD166' }, { name: 'Hijau', hex: '#06D6A0' },
+      { name: 'Biru Langit', hex: '#4ECDC4' }, { name: 'Biru Tua', hex: '#2563EB' },
+      { name: 'Ungu', hex: '#A855F7' }, { name: 'Pink', hex: '#EC4899' },
+      { name: 'Cokelat', hex: '#92400E' }, { name: 'Hitam', hex: '#2B2D42' }
+    ];
+
+    const SHEET_META = {
+      trace: [
+        { id: 't_wave', label: '🌊 Garis Ombak' }, { id: 't_zigzag', label: '⛰️ Zigzag Gunung' },
+        { id: 't_spiral', label: '🐚 Spiral Siput' }, { id: 't_rainbow', label: '🌈 Lengkung Pelangi' },
+        { id: 't_road', label: '🚗 Jalan Berliku' }, { id: 't_shapes', label: '⭐ Lingkaran & Bintang' }
+      ],
+      color: [
+        { id: 'c_cow', label: '🐄 Sapi' }, { id: 'c_sheep', label: '🐑 Domba' },
+        { id: 'c_lion', label: '🦁 Singa' }, { id: 'c_elephant', label: '🐘 Gajah' },
+        { id: 'c_whale', label: '🐳 Paus' }, { id: 'c_turtle', label: '🐢 Penyu' },
+        { id: 'c_car', label: '🚗 Mobil' }, { id: 'c_bus', label: '🚌 Bus' },
+        { id: 'c_train', label: '🚂 Kereta Api' }, { id: 'c_tractor', label: '🚜 Traktor' }
+      ]
+    };
+
+    const GUIDE_SVGS = {
+      t_wave: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><text x="400" y="50" text-anchor="middle" font-size="28" font-weight="700" fill="#64748B">Ikuti Garis Ombak!</text><path d="M 60 175 Q 145 80, 230 175 T 400 175 T 570 175 T 740 175" fill="none" stroke="#3B82F6" stroke-width="11" stroke-linecap="round" stroke-dasharray="20 20"/><path d="M 60 325 Q 145 230, 230 325 T 400 325 T 570 325 T 740 325" fill="none" stroke="#64748B" stroke-width="11" stroke-linecap="round" stroke-dasharray="20 20"/><path d="M 60 475 Q 145 380, 230 475 T 400 475 T 570 475 T 740 475" fill="none" stroke="#3B82F6" stroke-width="11" stroke-linecap="round" stroke-dasharray="20 20"/><circle cx="60" cy="175" r="18" fill="#06D6A0"/><circle cx="740" cy="175" r="18" fill="#FF9F1C"/><circle cx="60" cy="325" r="18" fill="#06D6A0"/><circle cx="740" cy="325" r="18" fill="#FF9F1C"/><circle cx="60" cy="475" r="18" fill="#06D6A0"/><circle cx="740" cy="475" r="18" fill="#FF9F1C"/></svg>`,
+      t_zigzag: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><text x="400" y="50" text-anchor="middle" font-size="28" font-weight="700" fill="#64748B">Ikuti Zigzag Gunung!</text><polyline points="60,260 175,110 290,260 405,110 520,260 635,110 740,260" fill="none" stroke="#3B82F6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22 20"/><polyline points="60,500 175,350 290,500 405,350 520,500 635,350 740,500" fill="none" stroke="#64748B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22 20"/><circle cx="60" cy="260" r="18" fill="#06D6A0"/><circle cx="740" cy="260" r="18" fill="#FF9F1C"/><circle cx="60" cy="500" r="18" fill="#06D6A0"/><circle cx="740" cy="500" r="18" fill="#FF9F1C"/></svg>`,
+      t_spiral: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><text x="400" y="50" text-anchor="middle" font-size="28" font-weight="700" fill="#64748B">Ikuti Spiral Siput!</text><path d="M 400 315 C 400 280, 445 280, 445 315 C 445 370, 355 370, 355 315 C 355 230, 495 230, 495 315 C 495 425, 295 425, 295 315 C 295 175, 555 175, 555 315 C 555 485, 225 485, 225 315 C 225 120, 625 120, 625 315 C 625 535, 165 535, 165 315" fill="none" stroke="#3B82F6" stroke-width="12" stroke-linecap="round" stroke-dasharray="22 20"/><circle cx="400" cy="315" r="18" fill="#06D6A0"/><circle cx="165" cy="315" r="18" fill="#FF9F1C"/></svg>`,
+      t_rainbow: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><text x="400" y="50" text-anchor="middle" font-size="28" font-weight="700" fill="#64748B">Ikuti Lengkung Pelangi!</text><path d="M 70 500 A 330 330 0 0 1 730 500" fill="none" stroke="#3B82F6" stroke-width="11" stroke-linecap="round" stroke-dasharray="22 18"/><path d="M 145 500 A 255 255 0 0 1 655 500" fill="none" stroke="#64748B" stroke-width="11" stroke-linecap="round" stroke-dasharray="22 18"/><path d="M 220 500 A 180 180 0 0 1 580 500" fill="none" stroke="#3B82F6" stroke-width="11" stroke-linecap="round" stroke-dasharray="22 18"/><path d="M 295 500 A 105 105 0 0 1 505 500" fill="none" stroke="#64748B" stroke-width="11" stroke-linecap="round" stroke-dasharray="20 16"/><circle cx="70" cy="500" r="16" fill="#06D6A0"/><circle cx="730" cy="500" r="16" fill="#FF9F1C"/></svg>`,
+      t_road: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><text x="400" y="50" text-anchor="middle" font-size="28" font-weight="700" fill="#64748B">Jalan Berliku!</text><path d="M 90 155 C 420 75, 720 135, 680 265 C 640 385, 120 265, 120 405 C 120 525, 460 530, 700 470" fill="none" stroke="#E2E8F0" stroke-width="58" stroke-linecap="round"/><path d="M 90 155 C 420 75, 720 135, 680 265 C 640 385, 120 265, 120 405 C 120 525, 460 530, 700 470" fill="none" stroke="#475569" stroke-width="10" stroke-linecap="round" stroke-dasharray="20 20"/><circle cx="90" cy="155" r="24" fill="#06D6A0"/><text x="90" y="162" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">GO</text><circle cx="700" cy="470" r="24" fill="#FF9F1C"/><text x="700" y="476" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">FIN</text></svg>`,
+      t_shapes: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><text x="400" y="50" text-anchor="middle" font-size="28" font-weight="700" fill="#64748B">Lingkaran &amp; Bintang!</text><circle cx="220" cy="325" r="165" fill="none" stroke="#3B82F6" stroke-width="12" stroke-dasharray="24 20" stroke-linecap="round"/><polygon points="580,145 628,255 748,266 658,348 684,468 580,404 476,468 502,348 412,266 532,255" fill="none" stroke="#64748B" stroke-width="12" stroke-linejoin="round" stroke-dasharray="22 18"/></svg>`,
+      c_cow: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><ellipse cx="225" cy="215" rx="68" ry="34" transform="rotate(-18 225 215)" fill="none" stroke="#1E293B" stroke-width="9"/><ellipse cx="575" cy="215" rx="68" ry="34" transform="rotate(18 575 215)" fill="none" stroke="#1E293B" stroke-width="9"/><path d="M 305 145 Q 280 78, 330 92 Q 345 112, 345 138" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/><path d="M 495 145 Q 520 78, 470 92 Q 455 112, 455 138" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/><path d="M 280 390 L 265 520 L 330 520 L 342 435 L 458 435 L 470 520 L 535 520 L 520 390" fill="none" stroke="#1E293B" stroke-width="9" stroke-linejoin="round"/><rect x="265" y="135" width="270" height="290" rx="120" fill="none" stroke="#1E293B" stroke-width="9"/><path d="M 305 180 Q 365 168, 378 218 Q 390 262, 325 268 Q 285 248, 305 180 Z" fill="none" stroke="#1E293B" stroke-width="7"/><path d="M 475 210 Q 515 245, 490 290 Q 450 285, 458 230 Z" fill="none" stroke="#1E293B" stroke-width="7"/><circle cx="342" cy="278" r="18" fill="#1E293B"/><circle cx="348" cy="272" r="6" fill="#fff"/><circle cx="458" cy="278" r="18" fill="#1E293B"/><circle cx="464" cy="272" r="6" fill="#fff"/><rect x="275" y="330" width="250" height="120" rx="58" fill="none" stroke="#1E293B" stroke-width="9"/><ellipse cx="355" cy="380" rx="12" ry="17" fill="#1E293B"/><ellipse cx="445" cy="380" rx="12" ry="17" fill="#1E293B"/><path d="M 370 415 Q 400 438, 430 415" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">SAPI</text></svg>`,
+      c_sheep: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><rect x="285" y="405" width="46" height="110" rx="18" fill="none" stroke="#1E293B" stroke-width="9"/><rect x="352" y="415" width="46" height="100" rx="18" fill="none" stroke="#1E293B" stroke-width="9"/><rect x="462" y="405" width="46" height="110" rx="18" fill="none" stroke="#1E293B" stroke-width="9"/><rect x="528" y="415" width="46" height="100" rx="18" fill="none" stroke="#1E293B" stroke-width="9"/><path d="M 245 300 C 205 240, 260 160, 335 168 C 368 100, 475 100, 508 168 C 595 155, 650 228, 622 300 C 655 365, 602 430, 530 418 C 482 452, 402 452, 355 418 C 275 430, 212 372, 245 300 Z" fill="none" stroke="#1E293B" stroke-width="9" stroke-linejoin="round"/><ellipse cx="170" cy="245" rx="44" ry="22" transform="rotate(-22 170 245)" fill="none" stroke="#1E293B" stroke-width="9"/><ellipse cx="342" cy="245" rx="44" ry="22" transform="rotate(22 342 245)" fill="none" stroke="#1E293B" stroke-width="9"/><circle cx="256" cy="285" r="88" fill="none" stroke="#1E293B" stroke-width="9"/><path d="M 192 228 Q 225 188, 256 212 Q 288 188, 320 228" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/><circle cx="228" cy="276" r="13" fill="#1E293B"/><circle cx="232" cy="272" r="4" fill="#fff"/><circle cx="284" cy="276" r="13" fill="#1E293B"/><circle cx="288" cy="272" r="4" fill="#fff"/><path d="M 244 306 L 268 306 L 256 320 Z" fill="#1E293B"/><path d="M 234 328 Q 256 348, 278 328" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">DOMBA</text></svg>`,
+      c_lion: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><path d="M400 58 C460 58,488 106,528 98 C575 92,622 140,602 194 C655 222,662 288,628 335 C662 382,622 448,568 456 C560 510,502 542,448 515 C414 548,366 548,334 515 C280 542,220 510,214 456 C160 448,120 382,154 335 C120 288,128 222,180 194 C160 140,208 92,254 98 C294 106,340 58,400 58 Z" fill="none" stroke="#1E293B" stroke-width="9" stroke-linejoin="round"/><circle cx="272" cy="182" r="42" fill="none" stroke="#1E293B" stroke-width="9"/><circle cx="528" cy="182" r="42" fill="none" stroke="#1E293B" stroke-width="9"/><circle cx="400" cy="300" r="146" fill="none" stroke="#1E293B" stroke-width="9"/><circle cx="345" cy="272" r="18" fill="#1E293B"/><circle cx="352" cy="266" r="6" fill="#fff"/><circle cx="455" cy="272" r="18" fill="#1E293B"/><circle cx="462" cy="266" r="6" fill="#fff"/><path d="M 374 316 L 426 316 Q 434 316, 426 330 L 406 354 Q 400 362, 394 354 L 374 330 Q 366 316, 374 316 Z" fill="#1E293B"/><path d="M 400 356 L 400 382" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><path d="M 358 378 Q 380 404, 400 382 Q 420 404, 442 378" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">SINGA</text></svg>`,
+      c_elephant: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><path d="M 248 185 C 102 120, 32 265, 118 378 C 170 438, 248 392, 255 340" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/><path d="M 552 185 C 698 120, 768 265, 682 378 C 630 438, 552 392, 545 340" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/><path d="M 248 218 C 248 92, 552 92, 552 218 C 552 325, 505 390, 452 405 C 455 485, 482 518, 432 536 C 385 552, 355 510, 380 470 C 392 452, 385 418, 352 405 C 292 390, 248 325, 248 218 Z" fill="none" stroke="#1E293B" stroke-width="9" stroke-linejoin="round"/><path d="M 352 390 Q 320 422, 306 382" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><path d="M 448 390 Q 480 422, 494 382" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><circle cx="332" cy="272" r="18" fill="#1E293B"/><circle cx="338" cy="266" r="6" fill="#fff"/><circle cx="468" cy="272" r="18" fill="#1E293B"/><circle cx="474" cy="266" r="6" fill="#fff"/><path d="M 372 355 Q 400 370, 428 355" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><path d="M 378 392 Q 400 406, 422 392" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">GAJAH</text></svg>`,
+      c_whale: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><path d="M 370 165 Q 370 102, 310 88" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><path d="M 392 165 Q 392 92, 452 80" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><circle cx="300" cy="82" r="10" fill="none" stroke="#1E293B" stroke-width="6"/><circle cx="465" cy="75" r="10" fill="none" stroke="#1E293B" stroke-width="6"/><path d="M 92 342 C 92 195, 265 155, 435 162 C 555 168, 615 248, 640 315 C 685 282, 728 238, 765 245 C 748 292, 718 322, 692 340 C 730 362, 755 395, 764 432 C 710 438, 668 408, 632 378 C 568 438, 438 465, 298 458 C 168 452, 92 408, 92 342 Z" fill="none" stroke="#1E293B" stroke-width="9" stroke-linejoin="round"/><path d="M 118 385 Q 280 428, 495 395" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><path d="M 362 362 C 335 432, 400 465, 438 415" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/><circle cx="208" cy="318" r="16" fill="#1E293B"/><circle cx="214" cy="312" r="5" fill="#fff"/><path d="M 140 370 Q 182 392, 224 368" fill="none" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><path d="M 60 510 Q 150 478, 240 510 T 420 510 T 600 510 T 760 510" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">PAUS</text></svg>`,
+      c_turtle: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><ellipse cx="265" cy="435" rx="52" ry="28" transform="rotate(25 265 435)" fill="none" stroke="#1E293B" stroke-width="9"/><ellipse cx="525" cy="435" rx="52" ry="28" transform="rotate(-25 525 435)" fill="none" stroke="#1E293B" stroke-width="9"/><ellipse cx="235" cy="275" rx="68" ry="30" transform="rotate(-35 235 275)" fill="none" stroke="#1E293B" stroke-width="9"/><ellipse cx="565" cy="275" rx="68" ry="30" transform="rotate(35 565 275)" fill="none" stroke="#1E293B" stroke-width="9"/><circle cx="400" cy="145" r="68" fill="none" stroke="#1E293B" stroke-width="9"/><circle cx="376" cy="132" r="10" fill="#1E293B"/><circle cx="424" cy="132" r="10" fill="#1E293B"/><path d="M 378 165 Q 400 182, 422 165" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><ellipse cx="400" cy="340" rx="165" ry="135" fill="none" stroke="#1E293B" stroke-width="10"/><polygon points="400,260 475,305 475,375 400,420 325,375 325,305" fill="none" stroke="#1E293B" stroke-width="8"/><line x1="400" y1="205" x2="400" y2="260" stroke="#1E293B" stroke-width="7"/><line x1="400" y1="420" x2="400" y2="475" stroke="#1E293B" stroke-width="7"/><line x1="235" y1="340" x2="325" y2="340" stroke="#1E293B" stroke-width="7"/><line x1="475" y1="340" x2="565" y2="340" stroke="#1E293B" stroke-width="7"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">PENYU</text></svg>`,
+      c_car: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><path d="M 90 365 L 115 268 C 125 240, 165 235, 220 235 L 295 140 C 315 115, 355 110, 415 110 L 525 110 C 575 110, 610 140, 635 185 L 680 235 C 718 240, 735 268, 735 305 L 735 395 L 645 395 A 70 70 0 0 0 505 395 L 305 395 A 70 70 0 0 0 165 395 L 90 395 Z" fill="none" stroke="#1E293B" stroke-width="10" stroke-linejoin="round"/><path d="M 272 235 L 325 152 L 435 152 L 435 235 Z" fill="none" stroke="#1E293B" stroke-width="8" stroke-linejoin="round"/><path d="M 462 152 L 535 152 C 562 152, 588 178, 615 235 L 462 235 Z" fill="none" stroke="#1E293B" stroke-width="8" stroke-linejoin="round"/><circle cx="235" cy="400" r="68" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="235" cy="400" r="28" fill="none" stroke="#1E293B" stroke-width="8"/><circle cx="575" cy="400" r="68" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="575" cy="400" r="28" fill="none" stroke="#1E293B" stroke-width="8"/><line x1="60" y1="470" x2="740" y2="470" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">MOBIL</text></svg>`,
+      c_bus: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><rect x="85" y="135" width="630" height="275" rx="38" fill="none" stroke="#1E293B" stroke-width="10"/><rect x="125" y="178" width="115" height="95" rx="14" fill="none" stroke="#1E293B" stroke-width="8"/><rect x="265" y="178" width="115" height="95" rx="14" fill="none" stroke="#1E293B" stroke-width="8"/><rect x="405" y="178" width="115" height="95" rx="14" fill="none" stroke="#1E293B" stroke-width="8"/><rect x="545" y="178" width="130" height="190" rx="14" fill="none" stroke="#1E293B" stroke-width="8"/><line x1="85" y1="315" x2="545" y2="315" stroke="#1E293B" stroke-width="7"/><circle cx="220" cy="415" r="64" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="220" cy="415" r="26" fill="none" stroke="#1E293B" stroke-width="8"/><circle cx="570" cy="415" r="64" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="570" cy="415" r="26" fill="none" stroke="#1E293B" stroke-width="8"/><line x1="60" y1="482" x2="740" y2="482" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">BUS</text></svg>`,
+      c_train: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><path d="M 165 130 C 165 95, 220 95, 220 120 C 260 85, 325 100, 320 135" fill="none" stroke="#1E293B" stroke-width="7" stroke-linecap="round"/><rect x="155" y="155" width="70" height="105" rx="10" fill="none" stroke="#1E293B" stroke-width="9"/><rect x="135" y="260" width="335" height="165" rx="22" fill="none" stroke="#1E293B" stroke-width="10"/><rect x="445" y="140" width="215" height="285" rx="20" fill="none" stroke="#1E293B" stroke-width="10"/><rect x="420" y="112" width="265" height="32" rx="12" fill="none" stroke="#1E293B" stroke-width="9"/><rect x="485" y="182" width="135" height="105" rx="16" fill="none" stroke="#1E293B" stroke-width="8"/><circle cx="235" cy="435" r="56" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="375" cy="435" r="56" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="555" cy="435" r="56" fill="none" stroke="#1E293B" stroke-width="10"/><line x1="65" y1="494" x2="735" y2="494" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">KERETA API</text></svg>`,
+      c_tractor: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><rect x="200" y="165" width="36" height="100" rx="8" fill="none" stroke="#1E293B" stroke-width="9"/><path d="M 140 265 L 405 265 L 405 385 L 140 385 Z" fill="none" stroke="#1E293B" stroke-width="10" stroke-linejoin="round"/><rect x="405" y="135" width="210" height="250" rx="18" fill="none" stroke="#1E293B" stroke-width="10"/><rect x="382" y="110" width="256" height="28" rx="10" fill="none" stroke="#1E293B" stroke-width="9"/><rect x="442" y="172" width="136" height="110" rx="14" fill="none" stroke="#1E293B" stroke-width="8"/><circle cx="220" cy="410" r="68" fill="none" stroke="#1E293B" stroke-width="10"/><circle cx="220" cy="410" r="28" fill="none" stroke="#1E293B" stroke-width="8"/><circle cx="535" cy="385" r="108" fill="none" stroke="#1E293B" stroke-width="11"/><circle cx="535" cy="385" r="46" fill="none" stroke="#1E293B" stroke-width="9"/><line x1="65" y1="496" x2="735" y2="496" stroke="#1E293B" stroke-width="8" stroke-linecap="round"/><text x="400" y="575" text-anchor="middle" font-size="30" font-weight="700" fill="#94A3B8">TRAKTOR</text></svg>`
+    };
+
+    const canvas = document.getElementById('drawingCanvas'), ctx = canvas.getContext('2d'), canvasStage = document.getElementById('canvasStage');
+    let currentDrawCategory = 'trace', currentSheet = 't_wave', currentColor = PALETTE[0].hex, currentSize = 14, isEraser = false, isDrawing = false, lastX = 0, lastY = 0;
+
+    function setDrawCategory(cat) {
+      playTone('tap'); currentDrawCategory = cat;
+      document.getElementById('catTraceBtn').className = 'cat-btn btn-sunny' + (cat === 'trace' ? ' active-trace' : '');
+      document.getElementById('catColorBtn').className = 'cat-btn btn-sunny' + (cat === 'color' ? ' active-color' : '');
+      renderSheetBar(); setDrawSheet(SHEET_META[cat][0].id, false);
+    }
+
+    function renderSheetBar() {
+      const bar = document.getElementById('sheetBar'); bar.innerHTML = '';
+      SHEET_META[currentDrawCategory].forEach(s => {
+        const b = document.createElement('button'); b.dataset.sheet = s.id; b.textContent = s.label;
+        b.className = 'sheet-pill btn-sunny' + (s.id === currentSheet ? ' active' : '');
+        b.onclick = () => setDrawSheet(s.id, true); bar.appendChild(b);
+      });
+    }
+
+    function setDrawSheet(id, withSound) {
+      if (withSound) playTone('tap');
+      currentSheet = id; document.getElementById('guideLayer').innerHTML = GUIDE_SVGS[id];
+      document.querySelectorAll('.sheet-pill').forEach(b => b.classList.toggle('active', b.dataset.sheet === id));
+      clearCanvas(false);
+    }
+
+    function initPalette() {
+      const c = document.getElementById('colorPalette'); c.innerHTML = '';
+      PALETTE.forEach((col, i) => {
+        const b = document.createElement('button');
+        b.className = 'swatch-btn btn-sunny' + (i === 0 ? ' active' : ''); b.style.backgroundColor = col.hex;
+        b.onclick = () => {
+          playTone('tap'); currentColor = col.hex; isEraser = false;
+          document.querySelectorAll('.swatch-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+          document.getElementById('eraserBtn').classList.remove('eraser-active');
+        };
+        c.appendChild(b);
+      });
+    }
+
+    function selectEraser() {
+      playTone('tap'); isEraser = true;
+      document.querySelectorAll('.swatch-btn').forEach(x => x.classList.remove('active'));
+      document.getElementById('eraserBtn').classList.add('eraser-active');
+    }
+
+    function setBrushSize(sz, btn) {
+      playTone('tap'); currentSize = sz;
+      document.querySelectorAll('.tools-panel [data-size]').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function resizeCanvas() {
+      const w = canvasStage.clientWidth, h = canvasStage.clientHeight;
+      if (!w || !h || (canvas.width === w && canvas.height === h)) return;
+      let prev = null;
+      if (canvas.width > 0 && canvas.height > 0) {
+        prev = document.createElement('canvas'); prev.width = canvas.width; prev.height = canvas.height;
+        prev.getContext('2d').drawImage(canvas, 0, 0);
+      }
+      canvas.width = w; canvas.height = h;
+      if (prev) ctx.drawImage(prev, 0, 0, w, h);
+    }
+
+    function getPos(e, el) {
+      const r = el.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (el.width / r.width), y: (e.clientY - r.top) * (el.height / r.height) };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (!canvas.width) resizeCanvas(); isDrawing = true;
+      const p = getPos(e, canvas); lastX = p.x; lastY = p.y;
+      ctx.save(); ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+      ctx.fillStyle = isEraser ? 'rgba(0,0,0,1)' : currentColor;
+      ctx.beginPath(); ctx.arc(p.x, p.y, (isEraser ? currentSize * 1.8 : currentSize) / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!isDrawing) return; e.preventDefault();
+      const p = getPos(e, canvas);
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = isEraser ? currentSize * 1.8 : currentSize;
+      ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = isEraser ? 'rgba(0,0,0,1)' : currentColor;
+      ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.restore();
+      lastX = p.x; lastY = p.y;
+    });
+    window.addEventListener('pointerup', () => { isDrawing = false; });
+    window.addEventListener('pointercancel', () => { isDrawing = false; });
+
+    function clearCanvas(withSound) {
+      if (withSound) playTone('tap');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (withSound) showToast('Kanvas dibersihkan!');
+    }
+
+    function downloadArtwork() {
+      playTone('correct');
+      const exp = document.createElement('canvas'), w = canvas.width || 800, h = canvas.height || 600;
+      exp.width = w; exp.height = h;
+      const eCtx = exp.getContext('2d'); eCtx.fillStyle = '#fff'; eCtx.fillRect(0, 0, w, h); eCtx.drawImage(canvas, 0, 0, w, h);
+      const blob = new Blob([GUIDE_SVGS[currentSheet].trim()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob), img = new Image();
+      img.onload = () => {
+        const sa = 800 / 600, ca = w / h; let dw = w, dh = h, dx = 0, dy = 0;
+        if (ca > sa) { dw = h * sa; dx = (w - dw) / 2; } else { dh = w / sa; dy = (h - dh) / 2; }
+        eCtx.drawImage(img, dx, dy, dw, dh); URL.revokeObjectURL(url);
+        const a = document.createElement('a'); a.download = 'SunnySheet-' + currentSheet + '.png'; a.href = exp.toDataURL('image/png'); a.click();
+        showToast('Gambar berhasil disimpan! 🎉');
+      };
+      img.src = url;
+    }
+
+    /* ==================== MODE 3: ALFABET (A-Z) ==================== */
+    const ALPHABET = [
+      { l: 'A', w: 'Apel', e: '🍎' }, { l: 'B', w: 'Bebek', e: '🦆' }, { l: 'C', w: 'Ceri', e: '🍒' },
+      { l: 'D', w: 'Domba', e: '🐑' }, { l: 'E', w: 'Elang', e: '🦅' }, { l: 'F', w: 'Flamingo', e: '🦩' },
+      { l: 'G', w: 'Gajah', e: '🐘' }, { l: 'H', w: 'Harimau', e: '🐅' }, { l: 'I', w: 'Ikan', e: '🐟' },
+      { l: 'J', w: 'Jerapah', e: '🦒' }, { l: 'K', w: 'Kucing', e: '🐈' }, { l: 'L', w: 'Lebah', e: '🐝' },
+      { l: 'M', w: 'Monyet', e: '🐒' }, { l: 'N', w: 'Nanas', e: '🍍' }, { l: 'O', w: 'Ombak', e: '🌊' },
+      { l: 'P', w: 'Paus', e: '🐳' }, { l: 'Q', w: 'Quran', e: '📖' }, { l: 'R', w: 'Roket', e: '🚀' },
+      { l: 'S', w: 'Sapi', e: '🐄' }, { l: 'T', w: 'Tikus', e: '🐭' }, { l: 'U', w: 'Ular', e: '🐍' },
+      { l: 'V', w: 'Vas Bunga', e: '🏺' }, { l: 'W', w: 'Wortel', e: '🥕' }, { l: 'X', w: 'Xilofon', e: '🎼' },
+      { l: 'Y', w: 'Yoyo', e: '🪀' }, { l: 'Z', w: 'Zebra', e: '🦓' }
+    ];
+    let alphaIndex = 0, alphaColor = '#A855F7', alphaDrawing = false, aLastX = 0, aLastY = 0;
+    const alphaCanvas = document.getElementById('alphaCanvas'), aCtx = alphaCanvas.getContext('2d'), alphaStage = document.getElementById('alphaCanvasStage');
+
+    function initAlpha() {
+      const strip = document.getElementById('alphaStrip'); strip.innerHTML = '';
+      ALPHABET.forEach((item, i) => {
+        const b = document.createElement('button');
+        b.className = 'alpha-chip btn-sunny' + (i === 0 ? ' active' : ''); b.textContent = item.l;
+        b.onclick = () => selectAlpha(i); strip.appendChild(b);
+      });
+      const mc = document.getElementById('alphaMiniColors'); mc.innerHTML = '';
+      ['#A855F7', '#EF4444', '#FF9F1C', '#06D6A0', '#2563EB'].forEach((hex, idx) => {
+        const sw = document.createElement('button');
+        sw.className = 'mini-swatch btn-sunny' + (idx === 0 ? ' active' : ''); sw.style.backgroundColor = hex;
+        sw.onclick = () => {
+          playTone('tap'); alphaColor = hex;
+          mc.querySelectorAll('.mini-swatch').forEach(x => x.classList.remove('active')); sw.classList.add('active');
+        };
+        mc.appendChild(sw);
+      });
+      selectAlpha(0);
+    }
+
+    function selectAlpha(i) {
+      playTone('tap'); alphaIndex = i; const item = ALPHABET[i];
+      document.getElementById('alphaBigLetter').textContent = item.l;
+      document.getElementById('alphaEmoji').textContent = item.e;
+      document.getElementById('alphaWord').textContent = item.w;
+      document.getElementById('alphaTraceLabel').textContent = item.l;
+      document.getElementById('alphaGuide').textContent = item.l;
+      document.querySelectorAll('.alpha-chip').forEach((c, idx) => c.classList.toggle('active', idx === i));
+      clearAlphaCanvas();
+    }
+
+    function stepAlpha(dir) { selectAlpha((alphaIndex + dir + ALPHABET.length) % ALPHABET.length); }
+
+    function resizeAlphaCanvas() {
+      const w = alphaStage.clientWidth, h = alphaStage.clientHeight;
+      if (!w || !h || (alphaCanvas.width === w && alphaCanvas.height === h)) return;
+      alphaCanvas.width = w; alphaCanvas.height = h;
+    }
+
+    function clearAlphaCanvas() { aCtx.clearRect(0, 0, alphaCanvas.width, alphaCanvas.height); }
+
+    alphaCanvas.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (!alphaCanvas.width) resizeAlphaCanvas(); alphaDrawing = true;
+      const p = getPos(e, alphaCanvas); aLastX = p.x; aLastY = p.y;
+      aCtx.fillStyle = alphaColor; aCtx.beginPath(); aCtx.arc(p.x, p.y, 7, 0, Math.PI * 2); aCtx.fill();
+    });
+    alphaCanvas.addEventListener('pointermove', e => {
+      if (!alphaDrawing) return; e.preventDefault();
+      const p = getPos(e, alphaCanvas);
+      aCtx.strokeStyle = alphaColor; aCtx.lineWidth = 14; aCtx.lineCap = 'round'; aCtx.lineJoin = 'round';
+      aCtx.beginPath(); aCtx.moveTo(aLastX, aLastY); aCtx.lineTo(p.x, p.y); aCtx.stroke();
+      aLastX = p.x; aLastY = p.y;
+    });
+    window.addEventListener('pointerup', () => { alphaDrawing = false; });
+
+    /* ==================== MODE 4: ANGKA & HITUNG ==================== */
+    const NUM_WORDS = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh'];
+    const MATH_EMOJIS = ['🍎', '🍓', '🍊', '⭐', '🌸', '🐟', '🐥', '🚗', '🎈', '🍪'];
+    let countScore = 0, addScore = 0;
+
+    function setMathSubMode(sub) {
+      playTone('tap');
+      ['learn', 'count', 'add'].forEach(k => {
+        document.getElementById('mathTab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
+        document.getElementById('math' + k.charAt(0).toUpperCase() + k.slice(1) + 'View').classList.toggle('hidden', k !== sub);
+      });
+    }
+
+    function initMathLearn() {
+      const strip = document.getElementById('numStrip'); strip.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const b = document.createElement('button');
+        b.className = 'num-chip btn-sunny' + (i === 1 ? ' active' : ''); b.textContent = i;
+        b.onclick = () => selectLearnNum(i); strip.appendChild(b);
+      }
+      selectLearnNum(1);
+    }
+
+    function selectLearnNum(n) {
+      playTone('tap');
+      document.getElementById('learnBigNum').textContent = n;
+      document.getElementById('learnWord').textContent = NUM_WORDS[n];
+      const em = MATH_EMOJIS[n - 1];
+      document.getElementById('learnEmojis').textContent = Array(n).fill(em).join(' ');
+      document.querySelectorAll('.num-chip').forEach((c, idx) => c.classList.toggle('active', idx + 1 === n));
+    }
+
+    function makeOptions(correct, max) {
+      const set = new Set([correct]);
+      while (set.size < 4) {
+        const cand = Math.floor(Math.random() * max) + 1;
+        set.add(cand);
+      }
+      return shuffle(Array.from(set));
+    }
+
+    function nextCountQuestion() {
+      const ans = Math.floor(Math.random() * 10) + 1;
+      const em = MATH_EMOJIS[Math.floor(Math.random() * MATH_EMOJIS.length)];
+      document.getElementById('countEmojis').textContent = Array(ans).fill(em).join(' ');
+      document.getElementById('countFeedback').textContent = '';
+      const grid = document.getElementById('countAnswers'); grid.innerHTML = '';
+      makeOptions(ans, 10).forEach(val => {
+        const b = document.createElement('button');
+        b.className = 'ans-btn btn-sunny'; b.textContent = val;
+        b.onclick = () => {
+          if (val === ans) {
+            playTone('correct'); countScore++;
+            document.getElementById('countScore').textContent = countScore;
+            b.classList.add('correct');
+            document.getElementById('countFeedback').textContent = '🎉 Betul! Jumlahnya ' + ans + '!';
+            const r = b.getBoundingClientRect(); spawnStars(r.left + r.width / 2, r.top + r.height / 2);
+            setTimeout(nextCountQuestion, 900);
+          } else {
+            playTone('wrong'); b.classList.add('wrong', 'animate-shake');
+            document.getElementById('countFeedback').textContent = 'Coba hitung lagi ya!';
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    function nextAddQuestion() {
+      const a = Math.floor(Math.random() * 5) + 1;
+      const bVal = Math.floor(Math.random() * 5) + 1;
+      const ans = a + bVal;
+      const em = MATH_EMOJIS[Math.floor(Math.random() * MATH_EMOJIS.length)];
+      document.getElementById('addProblem').innerHTML =
+        '<div class="add-box"><div class="add-emojis">' + Array(a).fill(em).join('') + '</div><div class="add-num">' + a + '</div></div>' +
+        '<div class="add-op">+</div>' +
+        '<div class="add-box"><div class="add-emojis">' + Array(bVal).fill(em).join('') + '</div><div class="add-num">' + bVal + '</div></div>' +
+        '<div class="add-op">=</div>' +
+        '<div class="add-box" style="min-width:68px; background:#FFF3CD; border-color:var(--sun);"><div class="add-num" style="font-size:34px; color:var(--orange-dark);">?</div></div>';
+      document.getElementById('addFeedback').textContent = '';
+      const grid = document.getElementById('addAnswers'); grid.innerHTML = '';
+      makeOptions(ans, 10).forEach(val => {
+        const btn = document.createElement('button');
+        btn.className = 'ans-btn btn-sunny'; btn.textContent = val;
+        btn.onclick = () => {
+          if (val === ans) {
+            playTone('correct'); addScore++;
+            document.getElementById('addScore').textContent = addScore;
+            btn.classList.add('correct');
+            document.getElementById('addFeedback').textContent = '🌟 Pintar! ' + a + ' + ' + bVal + ' = ' + ans + '!';
+            const r = btn.getBoundingClientRect(); spawnStars(r.left + r.width / 2, r.top + r.height / 2);
+            setTimeout(nextAddQuestion, 1000);
+          } else {
+            playTone('wrong'); btn.classList.add('wrong', 'animate-shake');
+            document.getElementById('addFeedback').textContent = 'Ayo hitung lagi bersama-sama!';
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    /* ==================== RESIZE OBSERVER & INIT ==================== */
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resizeCanvas()).observe(canvasStage);
+      new ResizeObserver(() => resizeAlphaCanvas()).observe(alphaStage);
+    }
+    window.addEventListener('resize', () => { resizeCanvas(); resizeAlphaCanvas(); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { resizeCanvas(); resizeAlphaCanvas(); }, 150));
+
+    function initApp() {
+      renderShadowGame();
+      initPalette();
+      renderSheetBar();
+      document.getElementById('guideLayer').innerHTML = GUIDE_SVGS[currentSheet];
+      initAlpha();
+      initMathLearn();
+      nextCountQuestion();
+      nextAddQuestion();
+      resizeCanvas();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+    else initApp();
+  </script>
+</body>
+</html>
